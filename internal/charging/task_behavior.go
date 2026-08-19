@@ -23,5 +23,12 @@ func (r *TaskResource) Close() {
 		atomic.AddInt32(&taskOpen, -1)
 	}
 }
-
+func WithTaskResource(fn func() error) error {
+	r, err := OpenTaskResource()
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	return fn()
+}
 func ResetTaskResources() { atomic.StoreInt32(&taskOpen, 0) }
